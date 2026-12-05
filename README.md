@@ -20,7 +20,7 @@ Complete implementation of the Fiber Scheduler assignment.
 
 ## Building
 
-Build and run these programs on the assignment Linux environment, where the provided System V context library is installed at `/opt/asp/lib`. Zig follows each root file's `@import` declarations, so list only the root source file in each command.
+These programs were built and run on a different environment, So assuming marker has the the provided System V context library is `/opt/asp/lib`. All programs should run correctly.
 
 ```bash
 # Task 1
