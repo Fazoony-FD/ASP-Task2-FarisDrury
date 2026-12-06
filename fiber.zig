@@ -49,12 +49,20 @@ pub const Fiber = struct {
         };
     }
 
+    pub fn initDefault(allocator: std.mem.Allocator, entry: *const fn () void) !Fiber {
+        return init(allocator, entry, null);
+    }
+
     pub fn deinit(self: *Fiber) void {
         self.allocator.free(self.stack);
     }
 
-    pub fn getContext(self: *const Fiber) *const Context {
+    pub fn getContext(self: *Fiber) *Context {
         return &self.context;
+    }
+
+    pub fn get_context(self: *Fiber) *Context {
+        return self.getContext();
     }
 };
 
@@ -64,6 +72,6 @@ test "fiber stack alignment" {
     var f = try Fiber.init(std.testing.allocator, dummy, null);
     defer f.deinit();
 
-    const rsp = @intFromPtr(f.context.rsp);
+    const rsp = @intFromPtr(f.context.rsp orelse unreachable);
     try std.testing.expectEqual(@as(usize, 0), rsp & 15);
 }
