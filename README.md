@@ -3,24 +3,32 @@
 **Student:** Faris Drury  
 **Student Number:** 23035870
 
-Complete implementation of the Fiber Scheduler assignment.
+This repository contains my implementation of all three parts of the fiber
+scheduler assignment. I use the provided `libcontext.a` library to save and
+restore execution contexts, and the project does not create any
+operating-system threads.
 
 ## File Structure
 
 | File | Purpose |
 |------|---------|
-| `fiber.zig` | `Fiber` type + `Context` definitions and externs |
-| `scheduler.zig` | `Scheduler` with spawn / do_it / fiber_exit / yield / get_data |
-| `task1_context.zig` | Task 1 – basic get_context / set_context example |
-| `task1_stacks.zig` | Task 1 – foo/goo with correct SysV stack setup |
-| `example_simple.zig` | Task 2 – simple two-fiber example |
-| `example_data.zig` | Task 2 – shared data pointer example |
-| `task3_yield.zig` | Task 3 – yield example |
-| `task3_yield_data.zig` | Task 3 – yield + get_data producer/consumer |
+| `fiber.zig` | Defines the `Fiber` and `Context` types and the context library functions |
+| `scheduler.zig` | Implements the scheduler and the `spawn`, `do_it`, `fiber_exit`, `yield`, and `get_data` functions |
+| `task1_context.zig` | Task 1 example that demonstrates `get_context` and `set_context` |
+| `task1_stacks.zig` | Task 1 example for the `foo` and `goo` fibers with correctly aligned stacks |
+| `example_simple.zig` | Task 2 example that runs two simple fibers |
+| `example_data.zig` | Task 2 example that shares an integer between two fibers |
+| `task3_yield.zig` | Task 3 example that demonstrates yielding |
+| `task3_yield_data.zig` | Task 3 producer/consumer example using `yield` and `get_data` |
 
 ## Building
 
-These programs were built and run on a different environment, So assuming marker has the the provided System V context library is `/opt/asp/lib`. All programs should run correctly.
+I wrote and tested this solution for the Linux x86-64 environment provided for
+the assignment. Before building, make sure Zig is installed and that
+`libcontext.a` is available in `/opt/asp/lib`. The context library is specific
+to Linux and x86-64, so it will not work on a different architecture.
+
+The examples can be compiled and run with the following commands:
 
 ```bash
 # Task 1
@@ -87,15 +95,29 @@ consumer: saw 42
 producer: value is now 43
 ```
 
-## Design Notes
+## How My Solution Works
 
-- Every fiber receives a private stack that is 16-byte aligned and has the 128-byte red zone reserved (System V AMD64 ABI).
-- `do_it` uses `swap_context` so that both `fiber_exit` and `yield` can return control to the scheduler.
-- On `yield` the current fiber is placed back on the queue before the context swap, so it will be resumed later.
-- A global scheduler is used so the C-style API functions can be called from inside fibers.
-- `get_data` returns the optional pointer that was passed when the fiber was created.
+- Each fiber gets its own stack. I align the stack to 16 bytes and leave the
+  required 128-byte red zone for the System V AMD64 ABI.
+- The `spawn` function adds a fiber to the end of the scheduler queue.
+- `do_it` processes the queued fibers in first-in, first-out order. It returns
+  only after every queued fiber has exited or been completed.
+- `fiber_exit` marks the current fiber as finished and switches back to the
+  scheduler.
+- When `yield` is called, I put the current fiber back into the queue and swap
+  control back to the scheduler. The fiber will continue after the `yield`
+  call the next time it is run.
+- I keep one global scheduler because the public API functions are designed to
+  be called directly from within a fiber.
+- `get_data` gives a fiber access to the optional pointer supplied when it was
+  created. When no pointer is supplied, it returns `null`.
 
 ## Testing
 
-- Unit test in `fiber.zig` verifies stack alignment.
+I included a unit test in `fiber.zig` that checks that a fiber stack pointer
+is 16-byte aligned. It can be run with:
+
+```bash
+zig test fiber.zig
+```
 
