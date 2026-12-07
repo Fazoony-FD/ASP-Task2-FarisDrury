@@ -4,9 +4,7 @@
 **Student Number:** 23035870
 
 This repository contains my implementation of all three parts of the fiber
-scheduler assignment. I use the provided `libcontext.a` library to save and
-restore execution contexts, and the project does not create any
-operating-system threads.
+scheduler assignment.
 
 ## File Structure
 
@@ -23,10 +21,7 @@ operating-system threads.
 
 ## Building
 
-I wrote and tested this solution for the Linux x86-64 environment provided for
-the assignment. Before building, make sure Zig is installed and that
-`libcontext.a` is available in `/opt/asp/lib`. The context library is specific
-to Linux and x86-64, so it will not work on a different architecture.
+I wrote and tested this solution for the Linux x86-64 environment.
 
 The examples can be compiled and run with the following commands:
 
